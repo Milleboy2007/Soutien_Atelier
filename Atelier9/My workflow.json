@@ -92,7 +92,7 @@
           ]
         },
         "options": {
-          "timeout": 60000
+          "timeout": 5000
         }
       },
       "type": "n8n-nodes-base.httpRequest",
@@ -102,11 +102,15 @@
         0
       ],
       "id": "f1e14f2c-4728-4d65-9bb9-9be255dee0a0",
-      "name": "Préparer le billet (IA)"
+      "name": "Préparer le billet (IA)",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 2000,
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
-        "jsCode": "const demande = $('Demande recue').first().json.body.message; \n\nconst service = $('Vérifier le service').first().json.statusCode; \n\nconst texteIA = $input.first().json.response; \n\n \n\nconst markdown = `\n# Billet automatique\n\n- Reçu : ${new Date().toISOString()}\n\n- Message : ${demande}\n\n- État du service : ${service}\n\n \n\n${texteIA}`; \n\n \n\nreturn { markdown }; "
+        "jsCode": "const demande = $('Demande recue').first().json.body.message; \n\nconst service = $('Vérifier le service').first().json.statusCode; \n\nconst texteIA = $input.first().json.response; \n\n \n\nconst markdown = `\n# Billet automatique\n\n- Reçu : ${new Date().toISOString()}\n\n- Message : ${demande}\n\n- État du service : ${service}\n\n \n\n${texteIA??\"Reponse indisponible, IA n'as pas repondu\"}`; \n\n \n\nreturn { markdown }; "
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -209,7 +213,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "2f21ab59-799e-45b4-b82a-f7f584066dbf",
+  "versionId": "3da31ad5-f95e-43b4-83ae-ca7a2167845b",
   "meta": {
     "instanceId": "00364032ceca67b18dfb0eac9b714478c627e2924f3e2a88d81bd261eb42d520"
   },
